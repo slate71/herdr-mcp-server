@@ -21,6 +21,7 @@ It was built for the [Home Assistant voice agent](https://github.com/longcw/home
 | `stop_herdr_agent(agent)` | Interrupts a working session |
 | `close_herdr_agent(agent)` | Closes the tab of a session that is not working; only tabs this server opened, or ones in its workspace |
 | `resume_herdr_agent(session, prompt?)` | Reopens a closed session by its session id, where it left off, and sends it the prompt if one is given |
+| `get_finance_report(limit?)` | Grund only, read-only: the finance agent's latest morning report from the `events` table of the `grund` Postgres database, with when it ran and whether it succeeded; marked STALE when today's run is missing |
 
 An `agent` argument is a description, not an id: words from the title ("the agents-js issue"), a folder or workspace, a state ("the blocked one"), "the focused one", a pane id or a session id. When more than one session fits, the tool lists them so the client can ask which one.
 
@@ -83,6 +84,7 @@ Behind a tunnel that terminates TLS on this machine and forwards to the server (
 | `HERDR_MCP_TOKEN_HEADER` | `Authorization` | Header carrying the token: `Authorization` as `Bearer <token>`, any other header as the bare token |
 | `HERDR_MCP_TRUSTED_PEERS` | unset | Addresses or CIDR networks a caller must come from; unset allows any |
 | `HERDR_MCP_PEER_HEADER` | unset | Header holding the caller's address behind a tunnel, e.g. `X-Forwarded-For`; unset uses the socket peer |
+| `HERDR_MCP_PSQL` / `HERDR_MCP_GRUND_DB` | `psql` on `PATH`, else Homebrew's postgresql@16 / `grund` | Where `get_finance_report` reads the events log |
 
 ## Limits
 

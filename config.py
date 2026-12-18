@@ -51,6 +51,9 @@ class Settings:
     trusted_peers: tuple[auth.Network, ...]
     # the header a tunnel in front puts the caller's address in; empty = socket peer
     peer_header: str
+    # psql and the database holding Grund's events log, for the finance report
+    psql_bin: str
+    grund_db: str
 
 
 def load_settings() -> Settings:
@@ -74,6 +77,10 @@ def load_settings() -> Settings:
         token_header=os.getenv("HERDR_MCP_TOKEN_HEADER", "Authorization").strip(),
         trusted_peers=auth.networks(os.getenv("HERDR_MCP_TRUSTED_PEERS", "")),
         peer_header=os.getenv("HERDR_MCP_PEER_HEADER", "").strip(),
+        psql_bin=os.getenv("HERDR_MCP_PSQL")
+        or shutil.which("psql")
+        or "/opt/homebrew/opt/postgresql@16/bin/psql",
+        grund_db=os.getenv("HERDR_MCP_GRUND_DB", "grund"),
     )
 
 

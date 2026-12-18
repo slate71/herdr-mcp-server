@@ -19,9 +19,11 @@ import uvicorn
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 import auth
+import finance
 import herdr
 import match
 import transcript
@@ -326,6 +328,30 @@ async def stop_herdr_agent(agent: AgentRef) -> str:
         return f'"{found.title}" is not working; it is {found.status}.'
     await herdr.keys(found.pane_id, "esc")
     return f'Interrupted "{found.title}".'
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+async def get_finance_report(
+    limit: Annotated[
+        int,
+        Field(
+            description="How many of the latest runs to return, newest first.",
+            ge=1,
+            le=finance.MAX_RUNS,
+        ),
+    ] = 1,
+) -> str:
+    """Read the finance agent's latest morning report on the computer: one short
+    paragraph (what was imported, cash and what is owed, the forecast, any bill or
+    ledger problem), with the time it ran and whether it succeeded. Read-only.
+
+    The first line says whether today's run exists. A report marked STALE is from an
+    earlier day: pass that on as stale, never as this morning's.
+    """
+    try:
+        return finance.report(await finance.runs(limit))
+    except finance.FinanceError as exc:
+        raise ToolError(f"The finance report could not be read: {exc}") from exc
 
 
 if __name__ == "__main__":
